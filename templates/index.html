@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tranzaksiya tekshiruvi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fon: #eef2f6;
+    --yuza: #ffffff;
+    --matn: #16212c;
+    --xira: #5b6b7b;
+    --chiziq: #d3dce6;
+    --asosiy: #1d4ed8;
+    --qonuniy: #0f766e;
+    --firibgar: #b42318;
+    --qonuniy-fon: #dcf3ef;
+    --firibgar-fon: #fde4e1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fon: #11181f;
+      --yuza: #1a232d;
+      --matn: #e6edf4;
+      --xira: #93a3b4;
+      --chiziq: #2c3947;
+      --asosiy: #6f95ff;
+      --qonuniy: #4fd1c0;
+      --firibgar: #ff8f84;
+      --qonuniy-fon: #123833;
+      --firibgar-fon: #3f1c19;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fon); color: var(--matn);
+    font-family: "Public Sans", system-ui, sans-serif; line-height: 1.5;
+  }
+  .sahifa { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .tavsif { color: var(--xira); margin: 0 0 24px; max-width: 60ch; }
+  .joylash { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .joylash { grid-template-columns: 1fr; } }
+  .blok { background: var(--yuza); border: 1px solid var(--chiziq); border-radius: 10px; padding: 18px; }
+  .blok + .blok { margin-top: 16px; }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  .asosiy-maydon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: .85rem; color: var(--xira); margin-bottom: 4px; }
+  input[type=number] {
+    width: 100%; padding: 9px 10px; font: inherit; color: var(--matn);
+    background: var(--fon); border: 1px solid var(--chiziq); border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--asosiy); outline-offset: 2px; }
+  .v-tarmoq { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+  .eslatma { font-size: .82rem; color: var(--xira); margin: 0 0 12px; }
+  .tugmalar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  button {
+    font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--chiziq); background: var(--yuza); color: var(--matn);
+  }
+  button:hover { border-color: var(--asosiy); }
+  button.birlamchi { background: var(--asosiy); border-color: var(--asosiy); color: #fff; width: 100%; padding: 12px; }
+  @media (prefers-color-scheme: dark) { button.birlamchi { color: #0b1220; } }
+  .natija-panel { position: sticky; top: 16px; }
+  .natija-bosh { color: var(--xira); font-size: .9rem; margin: 14px 0 0; }
+  .natija { margin-top: 16px; padding: 16px; border-radius: 8px; display: none; }
+  .natija.qonuniy { display: block; background: var(--qonuniy-fon); color: var(--qonuniy); }
+  .natija.noqonuniy { display: block; background: var(--firibgar-fon); color: var(--firibgar); }
+  .foiz { font-size: 2.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .hukm { font-weight: 600; margin-top: 2px; }
+  .shkala { position: relative; height: 10px; border-radius: 5px; background: var(--chiziq); margin-top: 14px; }
+  .shkala .tola { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: currentColor; transition: width .35s ease; }
+  .shkala .chegara-belgi { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--matn); }
+  .shkala-yozuv { display: flex; justify-content: space-between; font-size: .75rem; color: var(--xira); margin-top: 6px; }
+  .xato { color: var(--firibgar); font-size: .9rem; margin-top: 10px; }
+  @media (prefers-reduced-motion: reduce) { .shkala .tola { transition: none; } }
+</style>
+</head>
+<body>
+<main class="sahifa">
+  <h1>Tranzaksiya tekshiruvi</h1>
+  <p class="tavsif">Tranzaksiya ma'lumotlarini kiriting yoki namuna tanlang. Model tranzaksiya firibgarlik bo'lish ehtimolini hisoblaydi.</p>
+
+  <div class="joylash">
+    <section>
+      <div class="blok">
+        <h2>Namuna yuklash</h2>
+        <div class="tugmalar">
+          <button type="button" id="firibgarNamuna">Firibgar namuna</button>
+          <button type="button" id="qonuniyNamuna">Qonuniy namuna</button>
+          <button type="button" id="tozalash">Tozalash</button>
+        </div>
+        <div class="asosiy-maydon">
+          <div>
+            <label for="Time">Vaqt (sekund)</label>
+            <input type="number" step="any" id="Time" value="0">
+          </div>
+          <div>
+            <label for="Amount">Summa</label>
+            <input type="number" step="any" id="Amount" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="blok">
+        <h2>Yashirin xususiyatlar (V1–V28)</h2>
+        <p class="eslatma">Bank bu qiymatlarni shifrlab bergan, ma'nosi noma'lum. Eng ishonchli natija uchun namunadan foydalaning.</p>
+        <div class="v-tarmoq">
+          {% for u in ustunlar if u not in ("Time", "Amount") %}
+          <div>
+            <label for="{{ u }}">{{ u }}</label>
+            <input type="number" step="any" id="{{ u }}" value="0">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <aside class="blok natija-panel">
+      <h2>Natija</h2>
+      <label for="chegara">Chegara: <span id="chegaraQiymat">50</span>%</label>
+      <input type="range" id="chegara" min="5" max="95" step="5" value="50" style="width:100%">
+      <button type="button" class="birlamchi" id="tekshirish" style="margin-top:12px">Tekshirish</button>
+      <p class="natija-bosh" id="boshXabar">Natija shu yerda chiqadi.</p>
+      <div class="natija" id="natija" role="status" aria-live="polite">
+        <div class="foiz" id="foiz"></div>
+        <div class="hukm" id="hukm"></div>
+        <div class="shkala"><div class="tola" id="tola"></div><div class="chegara-belgi" id="belgi"></div></div>
+        <div class="shkala-yozuv"><span>0%</span><span>chegara</span><span>100%</span></div>
+      </div>
+      <div class="xato" id="xato"></div>
+    </aside>
+  </div>
+</main>
+
+<script>
+  const USTUNLAR = {{ ustunlar | tojson }};
+  let MISOLLAR = null;
+
+  const el = id => document.getElementById(id);
+  const chegaraInput = el("chegara");
+  chegaraInput.addEventListener("input", () => { el("chegaraQiymat").textContent = chegaraInput.value; });
+
+  async function misollarniOl() {
+    if (!MISOLLAR) MISOLLAR = await (await fetch("/misollar")).json();
+    return MISOLLAR;
+  }
+
+  function toldir(qator) {
+    USTUNLAR.forEach(u => { el(u).value = qator[u] ?? 0; });
+  }
+
+  async function namunaYukla(tur) {
+    const m = await misollarniOl();
+    const royxat = m[tur];
+    toldir(royxat[Math.floor(Math.random() * royxat.length)]);
+  }
+
+  el("firibgarNamuna").onclick = () => namunaYukla("firibgar");
+  el("qonuniyNamuna").onclick = () => namunaYukla("qonuniy");
+  el("tozalash").onclick = () => { USTUNLAR.forEach(u => el(u).value = 0); };
+
+  el("tekshirish").onclick = async () => {
+    el("xato").textContent = "";
+    const chegara = Number(chegaraInput.value) / 100;
+    const yuk = { chegara };
+    USTUNLAR.forEach(u => { yuk[u] = el(u).value; });
+    try {
+      const r = await fetch("/tekshir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(yuk)
+      });
+      const d = await r.json();
+      if (!r.ok) { el("xato").textContent = d.xato || "Xatolik yuz berdi."; return; }
+
+      const foiz = (d.ehtimol * 100).toFixed(1);
+      const panel = el("natija");
+      panel.className = "natija " + d.natija;
+      el("foiz").textContent = foiz + "%";
+      el("hukm").textContent = d.natija === "noqonuniy"
+        ? "Noqonuniy: firibgarlik ehtimoli yuqori"
+        : "Qonuniy: oddiy tranzaksiyaga o'xshaydi";
+      el("tola").style.width = foiz + "%";
+      el("belgi").style.left = (d.chegara * 100) + "%";
+      el("boshXabar").style.display = "none";
+    } catch (e) {
+      el("xato").textContent = "Serverga ulanib bo'lmadi. Birozdan keyin qayta urinib ko'ring.";
+    }
+  };
+</script>
+</body>
+</html>
