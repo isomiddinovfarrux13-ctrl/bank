@@ -1,0 +1,6 @@
+.venv/
+.idea/
+.git/
+creditcard.csv
+*.ipynb
+__pycache__/
