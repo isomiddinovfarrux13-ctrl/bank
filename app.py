@@ -46,7 +46,6 @@ def tekshir():
         natija="noqonuniy" if ehtimol >= chegara else "qonuniy",
     )
 
-
 @app.route("/salomatlik")
 def salomatlik():
     return "ok"
